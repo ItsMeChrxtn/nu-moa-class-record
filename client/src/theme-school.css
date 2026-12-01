@@ -217,3 +217,14 @@ h1, h2, h3, .page-head h1, .hero h1, .chart-card h3, .ch-head h3, .dash-table-he
 }
 .page-head-welcome .page-head-meta span:first-child { color: #c9d0f2 !important; }
 .page-head-welcome { padding: 30px 32px 32px !important; }
+
+/* Class header: let the "Students see" and Manage menus open past the band instead of being cut off.
+   The photo and the gold strip round their own corners now that the band no longer clips them. */
+.hero-compact .hero-inner { overflow: visible !important; }
+.hero-compact .hero-inner::before { border-radius: 0 16px 16px 0 !important; }
+.hero-compact .hero-inner::after { border-radius: 0 0 16px 16px !important; }
+.hero.hero-compact { position: relative; z-index: 25; }
+@media (max-width: 760px) {
+  .hero-compact .hero-inner::before { border-radius: 14px !important; }
+  .hero-compact .hero-inner::after { border-radius: 0 0 14px 14px !important; }
+}
