@@ -124,3 +124,8 @@ body, .shell-main, .main { background: var(--page) !important; }
 .record tbody tr:focus-within td, .record tbody tr:focus-within td.sticky-col, .record tbody tr.row-active td, .record tbody tr.row-active td.sticky-col { background: #fff3b0 !important; }
 .record tbody tr:focus-within td:first-child, .record tbody tr.row-active td:first-child { box-shadow: inset 3px 0 0 #f2b705; }
 .record tbody tr:focus-within .cell:not(:focus), .record tbody tr.row-active .cell:not(:focus) { background: transparent; }
+
+/* Grades tab: plain list of midterm and final grades; the whole row is clickable. */
+.record.grades-only tbody tr { cursor: pointer; }
+.record.grades-only tbody tr:focus { outline: none; }
+.record.grades-only td { padding-top: 10px; padding-bottom: 10px; }

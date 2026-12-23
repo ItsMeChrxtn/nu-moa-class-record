@@ -84,7 +84,7 @@ export default function SectionRecord() {
   const [panel, setPanel] = useState(null); // 'item' | 'weights' | 'students'
   const [resetInfo, setResetInfo] = useState(null);
   const [importResult, setImportResult] = useState(location.state?.result || null);
-  const [view, setView] = useState(location.state?.view || null); // 'MID' | 'POST' | 'attendance' | 'accounts'; null = pick from the data
+  const [view, setView] = useState(location.state?.view || null); // 'MID' | 'POST' | 'grades' | 'attendance' | 'accounts'; null = pick from the data
   const [undo, setUndo] = useState(null); // what Undo would revert: { label, count, at }
   const [history, setHistory] = useState(null); // { student, changes } for the score history popup
   const undoRef = useRef(null);
@@ -131,7 +131,7 @@ export default function SectionRecord() {
     return mptScored || data.items.some((it) => !it.virtual && termOf(it) === 'POST');
   }, [data]);
   // With no choice made yet, open the latest term that is open.
-  const tab = view === 'attendance' || view === 'accounts' ? view : finalOnly || (finalsOpen && view !== 'MID') ? 'POST' : 'MID';
+  const tab = view === 'attendance' || view === 'accounts' || view === 'grades' ? view : finalOnly || (finalsOpen && view !== 'MID') ? 'POST' : 'MID';
   const term = tab === 'MID' || tab === 'POST' ? tab : finalOnly || finalsOpen ? 'POST' : 'MID';
   const items = useMemo(() => (finalOnly ? allItems : allItems.filter((it) => termOf(it) === term)), [allItems, term, finalOnly]);
   const groups = useMemo(() => groupItems(items), [items]);
@@ -467,6 +467,9 @@ export default function SectionRecord() {
                 <Icon name="lock" size={14} /> Finals opens once the Midterm Performance Task has scores
               </span>
             )}
+            <button role="tab" aria-selected={tab === 'grades'} onClick={() => setView('grades')}>
+              <Icon name="list" size={15} /> Grades
+            </button>
             <button role="tab" className="tab-end" aria-selected={tab === 'attendance'} onClick={() => setView('attendance')}>
               <Icon name="calendar" size={15} /> Attendance
               {section.attendance?.sessions?.length > 0 && <span className="count-badge">{section.attendance.sessions.length}</span>}
@@ -478,6 +481,45 @@ export default function SectionRecord() {
           </div>
           {tab === 'attendance' ? (
             <AttendanceView sectionId={id} data={data} setData={setData} query={query} setQuery={setQuery} />
+          ) : tab === 'grades' ? (
+            // Just the grades to copy into the school system; click a row to keep it highlighted.
+            <div className="card table-card">
+              <div className="table-toolbar">
+                <div className="toolbar-title">
+                  <strong>Grades</strong>
+                  <span>{finalOnly ? 'Final grade only' : 'Midterm and final grade'} · click a student to highlight the row</span>
+                </div>
+                <div className="toolbar-right">
+                  <span className="input-icon">
+                    <Icon name="search" />
+                    <input placeholder="Search by name or ID number…" value={query} onChange={(e) => setQuery(e.target.value)} />
+                  </span>
+                </div>
+              </div>
+              <div className="table-wrap">
+                <table className="record grades-only">
+                  <thead>
+                    <tr>
+                      <th className="sticky-col">Student</th>
+                      <th>ID number</th>
+                      {!finalOnly && <th className="grp grp-REF">Midterm grade</th>}
+                      <th className="grp grp-GRADE">Final grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r, ri) => (
+                      <tr key={r.student.id} tabIndex={0} className={activeRow === r.student.id ? 'row-active' : undefined} onClick={() => setActiveRow(r.student.id)} onFocus={() => setActiveRow(r.student.id)}>
+                        <td className="sticky-col"><span className="row-index">{ri + 1}</span> <span className="sname">{r.student.name}</span></td>
+                        <td className="sno">{r.student.studentNo}</td>
+                        {!finalOnly && <td><span className="grade-cell"><span className="num">{fmt(r.grades.midterm.percent)}</span><EqBadge eq={r.grades.midterm.equivalent} /></span></td>}
+                        <td><span className="grade-cell"><span className="num">{fmt(r.grades.final.percent)}</span><EqBadge eq={r.grades.final.equivalent} /></span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {rows.length === 0 && <div className="no-results">No students match “{query}”.</div>}
+              </div>
+            </div>
           ) : tab === 'accounts' ? (
             <AccountsView
               section={section}
