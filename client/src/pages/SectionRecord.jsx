@@ -88,6 +88,7 @@ export default function SectionRecord() {
   const [undo, setUndo] = useState(null); // what Undo would revert: { label, count, at }
   const [history, setHistory] = useState(null); // { student, changes } for the score history popup
   const undoRef = useRef(null);
+  const [activeRow, setActiveRow] = useState(null); // student whose row stays highlighted while encoding
 
   useEffect(() => {
     api(`/faculty/sections/${id}/scores/undo`).then((d) => setUndo(d.undo)).catch(() => {});
@@ -564,7 +565,7 @@ export default function SectionRecord() {
                 </thead>
                 <tbody>
                   {rows.map((r, ri) => (
-                    <tr key={r.student.id}>
+                    <tr key={r.student.id} className={activeRow === r.student.id ? 'row-active' : undefined} onFocus={() => setActiveRow(r.student.id)}>
                       <td className="sticky-col">
                         <div className="student-cell">
                           <span className="row-index">{ri + 1}</span>

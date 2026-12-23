@@ -121,6 +121,6 @@ body, .shell-main, .main { background: var(--page) !important; }
 .lg-main h1 { font-weight: 500 !important; }
 
 /* Grade sheet: the row being encoded turns yellow, so the name and the cell are easy to match. */
-.record tbody tr:focus-within td, .record tbody tr:focus-within td.sticky-col { background: #fff3b0 !important; }
-.record tbody tr:focus-within td:first-child { box-shadow: inset 3px 0 0 #f2b705; }
-.record tbody tr:focus-within .cell:not(:focus) { background: transparent; }
+.record tbody tr:focus-within td, .record tbody tr:focus-within td.sticky-col, .record tbody tr.row-active td, .record tbody tr.row-active td.sticky-col { background: #fff3b0 !important; }
+.record tbody tr:focus-within td:first-child, .record tbody tr.row-active td:first-child { box-shadow: inset 3px 0 0 #f2b705; }
+.record tbody tr:focus-within .cell:not(:focus), .record tbody tr.row-active .cell:not(:focus) { background: transparent; }
