@@ -125,7 +125,7 @@ function sharedStrings(xml) {
 // items than columns, the extra ones are combined into the last column so the grade stays exact.
 function columnsFor(section, enrollments) {
   const att = enrollments.length
-    ? attendanceItems(section, enrollments[0]).map((a) => ({ ...a, label: 'Attend.', max: (section.attendance.sessions || []).filter((s) => s.period === a.period).length, att: true }))
+    ? attendanceItems(section, enrollments[0]).map((a) => ({ ...a, label: 'Attend.', max: 100, att: true }))
     : [];
   const items = [...section.items.map((i) => ({ _id: String(i._id), component: i.component, period: i.period, label: i.label, max: i.max })), ...att];
   const columns = [];

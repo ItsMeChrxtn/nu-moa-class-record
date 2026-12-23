@@ -119,3 +119,8 @@ body, .shell-main, .main { background: var(--page) !important; }
 .lg-caption h2, .lg-main h1, .lg-brand strong, .lg-facts dt { font-family: var(--display-e) !important; }
 .lg-caption h2 { font-weight: 400 !important; }
 .lg-main h1 { font-weight: 500 !important; }
+
+/* Grade sheet: the row being encoded turns yellow, so the name and the cell are easy to match. */
+.record tbody tr:focus-within td, .record tbody tr:focus-within td.sticky-col { background: #fff3b0 !important; }
+.record tbody tr:focus-within td:first-child { box-shadow: inset 3px 0 0 #f2b705; }
+.record tbody tr:focus-within .cell:not(:focus) { background: transparent; }
