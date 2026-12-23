@@ -21,6 +21,16 @@ import './bento.css';
 import './login.css';
 import './elegant.css';
 
+// After a new deploy, a page left open asks for the old version's files, which are gone. Reload
+// to get the new version instead of failing (at most once a minute, so a real outage can't loop).
+window.addEventListener('vite:preloadError', (e) => {
+  const last = Number(sessionStorage.getItem('reloadedForUpdate') || 0);
+  if (Date.now() - last < 60000) return;
+  sessionStorage.setItem('reloadedForUpdate', String(Date.now()));
+  e.preventDefault();
+  window.location.reload();
+});
+
 function Guard({ role, children }) {
   const { user } = useAuth();
   if (user === undefined) return <PageLoader />;
