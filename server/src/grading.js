@@ -70,7 +70,7 @@ const markOf = (enrollment, sessionId) => {
   return (m instanceof Map ? m.get(String(sessionId)) : m?.[String(sessionId)]) || null;
 };
 
-// One attendance item per period, for this student, as a percent: present = 1, late = section setting, absent = 0;
+// One attendance item per period, for this student, out of 100: minus 1 per absence, minus (1 - late setting) per late;
 // excused sessions don't count. A session the faculty hasn't marked counts as absent (like a blank score).
 export function attendanceItems(section, enrollment) {
   const att = section.attendance;
@@ -78,17 +78,17 @@ export function attendanceItems(section, enrollment) {
   const late = att.late ?? 0.5;
   return ['MID', 'POST'].flatMap((period) => {
     const sessions = att.sessions.filter((s) => s.period === period);
-    let max = 0;
-    let score = 0;
+    let counted = 0;
+    let minus = 0;
     for (const s of sessions) {
       const mark = markOf(enrollment, s._id);
       if (mark === 'E') continue;
-      max += 1;
-      score += mark === 'P' ? 1 : mark === 'L' ? late : 0;
+      counted += 1;
+      minus += mark === 'P' ? 0 : mark === 'L' ? 1 - late : 1;
     }
-    if (!max) return [];
-    // Out of 100: 4 of 5 meetings = 80 / 100, the way it is written in a class record.
-    return [{ _id: `att-${period}`, component: att.component, period, label: 'Attendance', max: 100, score: round2((score / max) * 100), sessions: sessions.length }];
+    if (!counted) return [];
+    // Everyone starts at 100; each absence takes off 1 point (a late takes off less), never below 0.
+    return [{ _id: `att-${period}`, component: att.component, period, label: 'Attendance', max: 100, score: round2(Math.max(0, 100 - minus)), sessions: sessions.length }];
   });
 }
 
